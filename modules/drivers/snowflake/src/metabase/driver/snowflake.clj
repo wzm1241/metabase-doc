@@ -511,7 +511,9 @@
 ;; :field]` below.
 (defn- qualify-identifier [[_identifier identifier-type components, :as identifier]]
   {:pre [(h2x/identifier? identifier)]}
-  (apply h2x/identifier identifier-type components))
+  (let [db-routing? (when (driver-api/initialized?)
+                      (driver-api/db-routing-enabled? (driver-api/database (driver-api/metadata-provider))))]
+    (apply h2x/identifier identifier-type (when-not db-routing? (query-db-name)) components)))
 
 (defmethod sql.qp/->honeysql [:snowflake ::h2x/identifier]
   [_driver [_identifier identifier-type :as identifier]]
